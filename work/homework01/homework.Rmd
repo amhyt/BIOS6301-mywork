@@ -1,0 +1,127 @@
+---
+title: "Homework 1: Reproducible R objects"
+subtitle: "Due Wednesday, December 06, 2026, at 11:59 PM West African Time"
+author: "REPLACE WITH YOUR FULL NAME"
+date: "`r format(Sys.time(), '%Y-%m-%d %H:%M:%S %Z')`"
+output:
+  html_document:
+    toc: true
+    self_contained: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = TRUE, message = TRUE)
+```
+
+```{r study-vectors}
+patient_id <- sprintf("P%02d", 1:12)
+arm <- rep(c("control", "treated"), 6)
+baseline_sbp_text <- c(
+  "142", "138", "not recorded", "151", "133", "145",
+  "128", "160", "139", "147", "136", "154"
+)
+week4_sbp_raw <- c(140, 128, 131, 143, 129, 136, 126, 18, 135, 139, NA, 142)
+```
+
+## Part 1: Inspect before changing anything
+
+
+```{r}
+# Add class(), typeof(), and length() checks here.
+class(patient_id)
+class(arm)
+class(baseline_sbp_text)
+class(week4_sbp_raw)
+
+typeof(patient_id)
+typeof(arm)
+typeof(baseline_sbp_text)
+typeof(week4_sbp_raw)
+
+length(patient_id)
+length(arm)
+length(baseline_sbp_text)
+length(week4_sbp_raw)
+```
+
+Write your coercion prediction and explanation here.
+
+```{r}
+# Test your coercion prediction here.
+#patient_id is serial numner with prefix of P
+#baseline_sbp_raw is a character vector
+#arm is a factor
+#week_sbp_raw is numeric vector
+```
+
+## Part 2: Preserve and clean the raw values
+
+```{r}
+# Preserve the raw vector, replace the text missing-value code with NA,
+# and convert the cleaned values.
+baseline_sbp_raw_new<- baseline_sbp_raw 
+baseline_sbp_raw_new[baseline_sbp_raw_new=="not recorded"] <- NA
+baseline_sbp<- as.numeric(baseline_sbp_raw_new)
+baseline_sbp
+```
+
+Explain how you verified that the raw vector was preserved.
+
+## Part 3: Named indexing and a documented correction
+
+```{r}
+# Copy week4_sbp_raw, add patient names, correct P08 by name,
+# and count missing week-4 measurements.
+week4_sbp_raw_new<- week4_sbp_raw
+names(week4_sbp_raw_new)<- patient_id
+week4_sbp_raw_new
+
+week4_sbp_raw_new["P08"]<- 118
+week4_sbp_raw_new
+
+sum(is.na(week4_sbp_raw_new))
+
+names(week4_sbp_raw_new)[is.na(week4_sbp_raw_new)]
+```
+
+Explain why you preserved the raw vector.
+#to compare the before and after correctiom
+
+## Part 4: Select patients with logical conditions
+
+```{r}
+# Report treated IDs and IDs with both measurements observed.
+treated<- patient_id[arm == "treated"]
+
+treated
+
+complete <- patient_id[!is.na(baseline_sbp_raw_new) &! is.na(week4_sbp_raw_new)]
+ complete
+```
+
+## Part 5: Calculate and interpret change
+
+```{r}
+# Calculate named patient-level changes, the two requested means,
+# and their contributing sample sizes.
+sbp_change<- week4_sbp_raw_new  - baseline_sbp_raw_new
+sbp_change
+
+mean_base <- mean(baseline_sbp_raw_new, na.rm  = TRUE)
+mean_week <- mean(week4_sbp_raw_new, na.rm  = TRUE)
+
+
+```
+
+Write your three- or four-sentence interpretation here.
+
+## Part 6: Reproducibility
+
+```{r}
+sessionInfo()
+```
+
+After completing the work, restart R and render this document again. Confirm
+that the render succeeds before submission.
+
+Homework folder address: `https://github.com/YOUR_GITHUB_USERNAME/BIOS6301-mywork/tree/main/work/homework01`
